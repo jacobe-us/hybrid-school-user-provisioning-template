@@ -1,0 +1,12 @@
+*.log
+Logs/
+Journals/
+*.lock
+.env*
+*.local.psd1
+oauth2.txt
+oauth2service.json
+client_secrets.json
+*.pem
+*.key
+*.pfx
