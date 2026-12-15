@@ -732,7 +732,10 @@ function Invoke-SimulatedFailure {
 
 function Test-StageBefore {
     param([Parameter(Mandatory)]$State, [Parameter(Mandatory)][string]$Stage)
-    return ([array]::IndexOf($script:StageOrder, [string]$State.Stage) -lt [array]::IndexOf($script:StageOrder, $Stage))
+    $current = [array]::IndexOf($script:StageOrder, [string]$State.Stage)
+    $target = [array]::IndexOf($script:StageOrder, $Stage)
+    if ($current -lt 0 -or $target -lt 0) { throw 'Cannot compare unknown provisioning stages.' }
+    return $current -lt $target
 }
 
 function Move-Journal {
@@ -1234,7 +1237,7 @@ function Invoke-Resume {
         Write-Host 'This run had already completed; its journal is now archived. Use -VerifyUser to check the account.' -ForegroundColor Green
         return
     }
-    if ($script:StageOrder -notcontains $state.Stage) { throw "Journal stage '$($state.Stage)' is not recognized." }
+    if ($script:StageOrder -cnotcontains $state.Stage) { throw "Journal stage '$($state.Stage)' is not recognized." }
 
     $state | Select-Object Username, First, Last, ADOU, GoogleOU, Stage, CreatedUtc, Operator | Format-List | Out-Host
     if ((Read-Host 'Type RESUME to continue this exact run') -cne 'RESUME') {
