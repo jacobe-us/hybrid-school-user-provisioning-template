@@ -1,0 +1,47 @@
+name: Repository checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check local Markdown links
+        shell: python
+        run: |
+          import pathlib, re, sys
+          root = pathlib.Path.cwd()
+          broken = []
+          for page in root.rglob('*.md'):
+              for target in re.findall(r'\]\(([^)#]+)', page.read_text(encoding='utf-8-sig')):
+                  if ':' in target:
+                      continue
+                  dest = (page.parent / target).resolve()
+                  if not dest.is_relative_to(root) or not dest.exists():
+                      broken.append(f'{page}: {target}')
+          if broken:
+              sys.exit('\n'.join(broken))
+          print('Local Markdown paths resolved')
+      - name: Parse scripts and run offline tests
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+          Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force
+          Install-Module Pester -RequiredVersion 5.7.1 -Scope CurrentUser -Force -SkipPublisherCheck
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.24.0 -Scope CurrentUser -Force
+          Import-Module Pester -RequiredVersion 5.7.1
+          Import-Module PSScriptAnalyzer -RequiredVersion 1.24.0
+          $issues = @(Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error)
+          if ($issues.Count) {
+            $issues | Format-List
+            throw 'Script analysis failed'
+          }
+          $result = Invoke-Pester -Path ./tests -Output Detailed -PassThru
+          if ($result.Result -ne 'Passed' -or $result.TotalCount -eq 0) { throw 'Tests failed or missing' }
