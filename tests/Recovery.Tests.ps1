@@ -34,4 +34,19 @@ Describe 'Recovery ordering' {
         { Test-StageBefore @{Stage='planned'} 'Complete' } | Should -Throw
         { Test-StageBefore @{Stage='Planned'} 'Missing' } | Should -Throw
     }
+    It 'does not repeat a stage that just completed' {
+        foreach ($stage in $script:StageOrder) {
+            Test-StageBefore @{Stage=$stage} $stage | Should -BeFalse
+        }
+    }
+    It 'stops if the journal has no stage' {
+        { Test-StageBefore @{} 'ADCreated' } | Should -Throw
+    }
+    It 'checks both directions across every pair of stages' {
+        for ($i=0; $i -lt $script:StageOrder.Count; $i++) {
+            for ($j=0; $j -lt $script:StageOrder.Count; $j++) {
+                Test-StageBefore @{Stage=$script:StageOrder[$i]} $script:StageOrder[$j] | Should -Be ($i -lt $j)
+            }
+        }
+    }
 }

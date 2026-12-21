@@ -45,3 +45,8 @@ jobs:
           }
           $result = Invoke-Pester -Path ./tests -Output Detailed -PassThru
           if ($result.Result -ne 'Passed' -or $result.TotalCount -eq 0) { throw 'Tests failed or missing' }
+      - name: Check tracked files for sensitive data
+        shell: python
+        run: |
+          import runpy
+          runpy.run_path("tools/check_publication.py", run_name="__main__")
