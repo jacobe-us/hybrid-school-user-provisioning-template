@@ -9,7 +9,7 @@ jobs:
   validate:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - name: Check local Markdown links
@@ -32,6 +32,20 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion.ToString() -notlike '5.1.*') { throw 'Expected Windows PowerShell 5.1' }
+          Write-Host "Windows PowerShell $($PSVersionTable.PSVersion)"
+          $scratch = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString())
+          New-Item -ItemType Directory -Path $scratch | Out-Null
+          $src = Join-Path $scratch 'new.txt'
+          $dst = Join-Path $scratch 'old.txt'
+          Set-Content $src 'new'
+          Set-Content $dst 'old'
+          try {
+            [IO.File]::Replace($src, $dst, $null)
+            Write-Host 'Original journal call succeeded'
+          } catch {
+            Write-Host "Original journal call failed: $($_.Exception.GetBaseException().GetType().Name)"
+          }
           [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
           Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force
           Install-Module Pester -RequiredVersion 5.7.1 -Scope CurrentUser -Force -SkipPublisherCheck

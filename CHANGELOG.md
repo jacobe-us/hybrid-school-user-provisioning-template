@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Replace the journal using a .NET null backup path and reject invalid stage casing before archiving.
 
 - Test recovery ordering and username handling offline. Reject unknown stages before comparing them.
 

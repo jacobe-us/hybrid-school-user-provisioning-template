@@ -711,7 +711,7 @@ function Save-Journal {
     $path = Get-JournalPath $State.Username
     $temp = "$path.tmp"
     [IO.File]::WriteAllText($temp, ($State | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
-    [IO.File]::Replace($temp, $path, $null)
+    [IO.File]::Replace($temp, $path, [NullString]::Value)
 }
 
 function Set-Stage {
@@ -1231,13 +1231,13 @@ function Invoke-Resume {
     $state = Read-Journal $path
     if ($state.Version -ne $JournalVersion) { throw "Journal version $($state.Version) is not supported by script $ScriptVersion." }
     if ($state.Username -ine $ResumeUser) { throw 'Journal file name and contents do not match.' }
-    if ($state.Stage -eq 'Complete') {
+    if ($script:StageOrder -cnotcontains $state.Stage) { throw "Journal stage '$($state.Stage)' is not recognized." }
+    if ($state.Stage -ceq 'Complete') {
         # The run finished but archiving the journal failed last time.
         Move-Journal $state 'Completed'
         Write-Host 'This run had already completed; its journal is now archived. Use -VerifyUser to check the account.' -ForegroundColor Green
         return
     }
-    if ($script:StageOrder -cnotcontains $state.Stage) { throw "Journal stage '$($state.Stage)' is not recognized." }
 
     $state | Select-Object Username, First, Last, ADOU, GoogleOU, Stage, CreatedUtc, Operator | Format-List | Out-Host
     if ((Read-Host 'Type RESUME to continue this exact run') -cne 'RESUME') {
