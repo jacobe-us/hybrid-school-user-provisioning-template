@@ -10,3 +10,11 @@ client_secrets.json
 *.pem
 *.key
 *.pfx
+
+# Local records and exports
+private/
+exports/
+*.zip
+*.csv
+*.journal
+*.local.json

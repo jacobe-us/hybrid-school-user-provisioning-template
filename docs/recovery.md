@@ -48,3 +48,9 @@ Stage: zzdemo01 -> Complete
 Record the observed stop, pre-resume state, verification exit code, unexpected differences and cleanup ticket. Confirm one account per directory and remove disposable identities through the approved lab cleanup process. Keep real journals and logs private.
 
 [Return to setup](../README.md)
+
+## What to keep after a run
+
+A journal contains the user's name, account IDs and group assignments. Error messages in the run log can include names as well. Restrict the state folder to the operator and approved recovery staff. Keep active journals in place until both directories have been reconciled.
+
+There is no automatic cleanup. Assign an owner to review Completed, Abandoned and Logs against the school's retention schedule. Once the ticket is closed and the approved retention period has passed, remove expired records unless a hold applies. Keep names and raw logs out of public reports.

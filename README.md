@@ -46,3 +46,9 @@ If a run stops, check the log and coordinate with anyone else creating accounts.
 To check a setting, use Microsoft's [New-ADUser parameters](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-aduser) for AD and the [GAM user commands](https://github.com/GAM-team/GAM/wiki/Users) for Google. Google's [Directory API user fields](https://developers.google.com/workspace/admin/directory/reference/rest/v1/users) explain what `suspended` and `orgUnitPath` mean.
 
 The example configuration uses fictional mappings. The script stops before contacting either directory until the tenant placeholders are replaced.
+
+## What if only one account is active?
+
+If AD is enabled and the Google account is still suspended, I’d check both accounts before starting over. The script tracks each step because those two changes can finish at different times. See [recovery](docs/recovery.md) for the live test procedure.
+
+For an offline example, run `Invoke-Pester ./tests` with Pester 5. The [tests](tests/Recovery.Tests.ps1) use a made-up name and journal stages. They don’t create accounts.
